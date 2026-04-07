@@ -1,0 +1,117 @@
+﻿@model Customer
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Đăng ký tài khoản";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow border-0">
+                <div class="card-body p-5">
+                    <h2 class="text-center fw-bold mb-4">ĐĂNG KÝ TÀI KHOẢN</h2>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger border-0">
+                            @Html.ValidationSummary(true, "")
+                        </div>
+                    }
+
+                    <form asp-action="Register" asp-controller="Account" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label fw-semibold">Họ và tên khách hàng</label>
+                                <input type="text" asp-for="CustomerName" class="form-control"
+                                       placeholder="Nguyễn Văn A" required />
+                                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Số điện thoại</label>
+                                <input type="tel" asp-for="Phone" class="form-control"
+                                       placeholder="090xxxxxxx" required />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Email (Tên đăng nhập)</label>
+                                <input type="email" asp-for="Email" class="form-control"
+                                       placeholder="example@gmail.com" required />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Tỉnh/Thành phố</label>
+                                <select asp-for="Province" class="form-select"
+                                        asp-items="@(await SelectListHelper.Provinces())" required>
+                                    <option value="">-- Chọn Tỉnh/Thành --</option>
+                                </select>
+                                <span asp-validation-for="Province" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Địa chỉ chi tiết</label>
+                                <input type="text" asp-for="Address" class="form-control"
+                                       placeholder="Số nhà, tên đường..." required />
+                                <span asp-validation-for="Address" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Mật khẩu</label>
+                                <input type="password" name="password" id="password"
+                                       class="form-control" placeholder="••••••••" required />
+                                @Html.ValidationMessage("Password", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-semibold">Xác nhận mật khẩu</label>
+                                <input type="password" name="confirmPassword" id="confirmPassword"
+                                       class="form-control" placeholder="••••••••" required />
+                                <div id="passwordHelp" class="form-text text-danger d-none">Mật khẩu xác nhận không khớp!</div>
+                                @Html.ValidationMessage("ConfirmPassword", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold" id="btnRegister">
+                                TẠO TÀI KHOẢN
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p class="text-muted">
+                                Đã có tài khoản?
+                                <a href="~/Account/Login" class="text-decoration-none fw-bold">Đăng nhập</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Kiểm tra mật khẩu khớp nhau ngay khi gõ
+            $('#confirmPassword, #password').on('keyup', function () {
+                var pass = $('#password').val();
+                var confirm = $('#confirmPassword').val();
+
+                if (confirm !== "" && pass !== confirm) {
+                    $('#passwordHelp').removeClass('d-none');
+                    $('#btnRegister').addClass('disabled').prop('disabled', true);
+                } else {
+                    $('#passwordHelp').addClass('d-none');
+                    $('#btnRegister').removeClass('disabled').prop('disabled', false);
+                }
+            });
+        });
+    </script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}

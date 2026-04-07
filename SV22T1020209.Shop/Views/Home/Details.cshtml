@@ -1,0 +1,256 @@
+﻿@model Product
+@{
+    ViewBag.Title = Model.ProductName;
+}
+
+<div class="container my-5">
+    <a href="javascript:void(0);" onclick="window.history.back();" class="text-decoration-none text-muted small mb-4 d-inline-block hover-primary">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="row g-0">
+
+            <div class="col-md-5 bg-white d-flex align-items-center justify-content-center p-4 border-end">
+                @{
+                    string photoSrc = "/images/nophoto.png"; // mặc định
+                    if (!string.IsNullOrWhiteSpace(Model.Photo))
+                    {
+                        if (Model.Photo.StartsWith("products/", StringComparison.OrdinalIgnoreCase))
+                            photoSrc = "/images/" + Model.Photo;
+                        else
+                            photoSrc = "/images/products/" + Model.Photo;
+                    }
+                }
+                <div class="product-image-wrapper">
+                    <img src="@photoSrc"
+                         class="img-fluid"
+                         alt="@Model.ProductName"
+                         onerror="this.onerror=null; this.src='/images/nophoto.png';" />
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="p-4 p-md-5">
+                    <h2 class="fw-bold mb-3">@Model.ProductName</h2>
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="fs-3 fw-bold text-danger">
+                            @Model.Price.ToString("N0") đ
+                        </span>
+                        <span class="text-muted text-decoration-line-through small">
+                            @((Model.Price * 1.2m).ToString("N0")) đ
+                        </span>
+                        <span class="badge bg-danger rounded-pill">-20%</span>
+                    </div>
+
+                    <div class="mb-4">
+                        @if (Model.IsSelling)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                                <i class="bi bi-check2-circle me-1"></i> Còn hàng
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 rounded-pill">
+                                <i class="bi bi-x-circle me-1"></i> Hết hàng
+                            </span>
+                        }
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mb-4">
+                        <ul class="list-unstyled text-muted mb-0 small">
+                            <li class="mb-2"><strong>Đơn vị tính:</strong> @Model.Unit</li>
+                            <li><strong>Bảo hành:</strong> 12 tháng chính hãng</li>
+                        </ul>
+                    </div>
+
+                    <hr class="opacity-25 my-4">
+
+                    @if (Model.IsSelling)
+                    {
+                        <form action="~/Order/AddToCart" method="post" class="mt-4" onsubmit="addCartItem(event, this)">
+                            <input type="hidden" name="productId" value="@Model.ProductID" />
+                            <input type="hidden" name="salePrice" value="@Model.Price" />
+
+                            <div class="d-flex flex-wrap gap-3 align-items-center">
+                                <div class="quantity-control d-flex align-items-center border rounded-pill p-1">
+                                    <button type="button" class="btn btn-icon rounded-circle shadow-none" onclick="changeQty(-1)">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <input type="number" id="qty" name="quantity"
+                                           class="form-control border-0 text-center fw-bold bg-transparent shadow-none"
+                                           value="1" min="1" style="width: 50px;">
+                                    <button type="button" class="btn btn-icon rounded-circle shadow-none" onclick="changeQty(1)">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-lg rounded-pill px-4 fw-semibold shadow-sm">
+                                    <i class="bi bi-cart-plus me-2"></i> Thêm vào giỏ
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary mt-4 text-center rounded-4 border-0 py-3">
+                            <i class="bi bi-info-circle me-2"></i> Sản phẩm hiện không còn kinh doanh
+                        </div>
+                    }
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm rounded-4">
+                                <div class="card-body p-4 p-md-5">
+                                    <h4 class="fw-bold mb-4">
+                                        <i class="bi bi-info-circle text-primary me-2"></i> Thông tin chi tiết sản phẩm
+                                    </h4>
+                                    <div class="product-description text-secondary">
+                                        @if (!string.IsNullOrEmpty(Model.ProductDescription))
+                                        {
+                                            @Html.Raw(Model.ProductDescription.Replace("\n", "<br />"))
+                                        }
+                                        else
+                                        {
+                                            <p class="fst-italic text-muted">Nội dung mô tả đang được cập nhật...</p>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-image-wrapper {
+        width: 100%;
+        height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+        .product-image-wrapper img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.5s ease;
+        }
+
+        .product-image-wrapper:hover img {
+            transform: scale(1.05);
+        }
+
+    .quantity-control {
+        background-color: #f8f9fa;
+        height: 48px;
+    }
+
+        .quantity-control .btn-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border: 1px solid #dee2e6;
+            transition: all 0.2s;
+        }
+
+            .quantity-control .btn-icon:hover {
+                background-color: #e9ecef;
+                border-color: #adb5bd;
+            }
+
+        .quantity-control input::-webkit-outer-spin-button,
+        .quantity-control input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .quantity-control input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+    .hover-primary:hover {
+        color: #0d6efd !important;
+    }
+
+    .product-description {
+        line-height: 1.8;
+        font-size: 1.05rem;
+        text-align: justify;
+    }
+
+        .product-description br {
+            margin-bottom: 10px;
+            display: block;
+            content: "";
+        }
+</style>
+
+@section Scripts {
+    <script>
+        function changeQty(val) {
+            const qty = document.getElementById('qty');
+            let current = parseInt(qty.value) || 1;
+            let next = current + val;
+            if (next >= 1) {
+                qty.value = next;
+            }
+        }
+
+        function addCartItem(event, form) {
+            event.preventDefault();
+
+            const formData = new FormData(form);
+            const quantity = parseInt(formData.get('quantity')) || 1;
+
+            if (quantity < 1) {
+                alert("Số lượng không hợp lệ!");
+                return;
+            }
+
+            fetch('/Order/AddToCart', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                switch (data.code) {
+                    case 0:
+                        if (data.message === "NOT_LOGIN") {
+                            window.location = "/Account/Login";
+                        } else if (data.message === "OUT_OF_STOCK") {
+                            alert("Sản phẩm không đủ số lượng để thêm vào giỏ hàng!");
+                        } else {
+                            alert(data.message);
+                        }
+                        break;
+                    case 1:
+                        alert("Đã thêm vào giỏ hàng");
+                        // ✅ Gọi hàm cập nhật badge (được định nghĩa trong navbar)
+                        if (typeof updateCartBadge === 'function') {
+                            updateCartBadge();
+                        }
+                        break;
+                    default:
+                        alert("Có lỗi xảy ra, vui lòng thử lại!");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Có lỗi kết nối server!");
+            });
+        }
+    </script>
+}

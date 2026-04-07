@@ -1,0 +1,208 @@
+﻿@using SV22T1020209.Shop
+@model List<OrderDetailViewInfo>
+@{
+    ViewBag.Title = "Thanh toán đơn hàng";
+    decimal total = Model.Sum(x => x.Quantity * x.SalePrice);
+
+    // Gọi hàm bất đồng bộ từ SelectListHelper để lấy danh sách tỉnh thành
+    var provinces = await SelectListHelper.Provinces();
+}
+
+<style>
+    /* (Giữ nguyên phần CSS cũ của bạn) */
+    :root {
+        --primary-color: #0d6efd;
+        --bg-light: #f8f9fa;
+    }
+
+    body {
+        background-color: #f4f7f6;
+    }
+
+    .checkout-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        background: #fff;
+    }
+
+    .form-control, .form-select {
+        padding: 12px 15px;
+        border: 1px solid #dee2e6;
+        transition: all 0.3s;
+    }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+            border-color: var(--primary-color);
+        }
+
+    .step-badge {
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #0d6efd, #004dc7);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .sticky-summary {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 100px;
+        z-index: 10;
+    }
+
+    .btn-checkout {
+        background: linear-gradient(45deg, #0d6efd, #0056b3);
+        border: none;
+        transition: all 0.3s;
+    }
+
+        .btn-checkout:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+        }
+
+    .order-item-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="container my-5">
+    <div class="mb-4">
+        <a href="/Order/ShowCart" class="text-decoration-none text-muted d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Quay lại giỏ hàng
+        </a>
+    </div>
+
+    @* Hiển thị lỗi validation nếu có *@
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form id="checkoutForm" asp-action="PlaceOrder" asp-controller="Order" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            @* CỘT TRÁI: THÔNG TIN GIAO HÀNG *@
+            <div class="col-lg-7">
+                <div class="card checkout-card p-4 mb-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="step-badge">1</div>
+                        <h5 class="fw-bold mb-0">Thông tin nhận hàng</h5>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-semibold small text-uppercase">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+
+                            @* Dùng danh sách SelectListItem lấy từ Helper *@
+                            <select name="province" class="form-select rounded-3" required>
+                                @foreach (var item in provinces)
+                                {
+                                    @* item.Value là Value của option, item.Text là nội dung hiển thị *@
+                                    if (item.Value == ViewBag.UserProvince)
+                                    {
+                                        <option value="@item.Value" selected>@item.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.Value">@item.Text</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-semibold small text-uppercase">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+                            <textarea name="address" class="form-control rounded-3" rows="2" placeholder="Số nhà, tên đường, phường/xã..." required>@ViewBag.UserAddress</textarea>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-semibold small text-uppercase">Ghi chú đơn hàng (Nếu có)</label>
+                            <textarea name="customerNote" class="form-control rounded-3" rows="3" placeholder="Ghi chú về thời gian giao hàng, chỉ dẫn đường đi..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border-start border-primary border-4 small text-muted">
+                        <i class="bi bi-info-circle me-1"></i> Miễn phí vận chuyển cho mọi đơn hàng trong hôm nay.
+                    </div>
+                </div>
+            </div>
+
+            @* CỘT PHẢI: TÓM TẮT ĐƠN HÀNG *@
+            <div class="col-lg-5">
+                <div class="card checkout-card p-4 sticky-summary">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="step-badge">2</div>
+                        <h5 class="fw-bold mb-0">Đơn hàng của bạn</h5>
+                    </div>
+
+                    <div class="order-items-list mb-4" style="max-height: 350px; overflow-y: auto; overflow-x: hidden;">
+                        @foreach (var item in Model)
+                        {
+                            string photoSrc = string.IsNullOrEmpty(item.Photo) || item.Photo.StartsWith("nophoto")
+                            ? "/images/nophoto.png"
+                            : (item.Photo.StartsWith("products/") ? $"/images/{item.Photo}" : $"/images/products/{item.Photo}");
+
+                            <div class="d-flex align-items-center gap-3 py-3 border-bottom">
+                                <div class="position-relative">
+                                    <img src="@photoSrc" class="order-item-img shadow-sm" onerror="this.src='/images/nophoto.png';" />
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark border border-light" style="font-size: 0.7rem;">
+                                        @item.Quantity
+                                    </span>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold small text-dark mb-1">@item.ProductName</div>
+                                    <div class="text-muted small">@item.SalePrice.ToString("N0") đ</div>
+                                </div>
+                                <div class="fw-bold text-primary small">
+                                    @((item.Quantity * item.SalePrice).ToString("N0")) đ
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="price-summary mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tạm tính</span>
+                            <span class="fw-semibold">@total.ToString("N0") đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Phí giao hàng</span>
+                            <span class="text-success fw-bold">Miễn phí</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5">Tổng tiền</span>
+                            <span class="fw-bold fs-4 text-danger">@total.ToString("N0") đ</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-checkout w-100 rounded-pill py-3 fw-bold fs-5 shadow-sm">
+                        XÁC NHẬN ĐẶT HÀNG
+                    </button>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted"><i class="bi bi-shield-check text-success"></i> Thông tin của bạn được bảo mật tuyệt đối</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

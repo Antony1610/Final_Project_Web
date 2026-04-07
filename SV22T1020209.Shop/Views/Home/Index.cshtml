@@ -1,0 +1,297 @@
+﻿@using SV22T1020209.Models.Catalog
+@model PagedResult<Product>
+@{
+    ViewBag.Title = "Trang chủ";
+
+    // Lấy tên danh mục nếu người dùng vẫn lọc qua URL (ví dụ từ menu top)
+    string currentCategoryName = "Tất cả sản phẩm";
+    int currentCatId = ViewBag.CategoryID != null ? (int)ViewBag.CategoryID : 0;
+
+    if (currentCatId > 0 && ViewBag.Categories != null)
+    {
+        foreach (var cat in ViewBag.Categories)
+        {
+            if (cat.CategoryID == currentCatId)
+            {
+                currentCategoryName = cat.CategoryName;
+                break;
+            }
+        }
+    }
+}
+
+<style>
+    /* Nút bấm size nhỏ gọn */
+    .btn-action-sm {
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Hiệu ứng nổi lên cho Card Sản phẩm */
+    .product-card {
+        transition: all 0.3s ease-in-out;
+        border: 1px solid #f0f0f0;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border-color: #0d6efd;
+    }
+
+    /* Tùy chỉnh Phân trang e-commerce */
+    .pagination-custom .page-item .page-link {
+        border-radius: 8px !important;
+        margin: 0 4px;
+        border: 1px solid #dee2e6;
+        color: #495057;
+        font-weight: 500;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .pagination-custom .page-item.active .page-link {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: #fff;
+        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.25);
+    }
+
+    .pagination-custom .page-item:not(.active):not(.disabled) .page-link:hover {
+        background-color: #f8f9fa;
+        border-color: #0d6efd;
+        color: #0d6efd;
+        transform: translateY(-2px);
+    }
+
+    .pagination-custom .page-item.disabled .page-link {
+        background-color: #f8f9fa;
+        color: #adb5bd;
+        border-color: #eaedf1;
+        box-shadow: none;
+    }
+</style>
+
+<div class="mb-5 rounded-4 overflow-hidden position-relative shadow-sm" style="height: 300px;">
+    <img src="https://images.unsplash.com/photo-1604066867775-43f48e3957d8?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+         class="w-100 h-100 object-fit-cover" alt="Banner Khuyến Mãi">
+
+    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(0,0,0,0.5);">
+        <div class="container text-white px-md-5">
+            <span class="badge bg-danger mb-2 px-3 py-2 rounded-pill fs-6">Chào hè 2026</span>
+            <h1 class="fw-bold display-5 mb-3">Chào mừng đến với ALONGSHOP</h1>
+            <p class="lead mb-4 d-none d-md-block" style="max-width: 600px;">
+                Khám phá hàng ngàn sản phẩm công nghệ, gia dụng và thời trang với mức giá tốt nhất thị trường. Mua sắm an tâm - Giao hàng siêu tốc!
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid p-0">
+    <div id="product-list" class="d-flex flex-wrap justify-content-between align-items-end mb-4 border-bottom pb-2 gap-2 mt-2">
+        <div class="d-flex align-items-center gap-3">
+            <h4 class="fw-bold m-0 text-dark text-uppercase">
+                <i class="bi bi-box-seam text-primary me-2"></i>@currentCategoryName
+            </h4>
+        </div>
+    </div>
+
+    @if (Model.DataItems.Count == 0)
+    {
+        <div class="alert alert-warning text-center py-5 shadow-sm rounded-4">
+            <i class="bi bi-search display-4 text-secondary mb-3"></i>
+            <h5>Không tìm thấy sản phẩm nào!</h5>
+            <p class="text-muted mb-0">Vui lòng thử lại với từ khóa hoặc danh mục khác.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4 mb-5">
+            @foreach (var item in Model.DataItems)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm product-card position-relative">
+
+                        @{
+                            // Chọn ảnh hiển thị
+                            string photoSrc = "/images/nophoto.png"; // mặc định
+                            if (!string.IsNullOrWhiteSpace(item.Photo))
+                            {
+                                if (item.Photo.StartsWith("products/", StringComparison.OrdinalIgnoreCase))
+                                    photoSrc = "/images/" + item.Photo;
+                                else
+                                    photoSrc = "/images/products/" + item.Photo;
+                            }
+                        }
+
+                        <a asp-action="Details" asp-route-id="@item.ProductID">
+                            <img src="@photoSrc"
+                                 class="card-img-top"
+                                 alt="@item.ProductName"
+                                 style="width: 100%; height: 220px; object-fit: cover;"
+                                 onerror="this.onerror=null; this.src='/images/nophoto.png';" />
+                        </a>
+
+                        <span class="position-absolute top-0 end-0 badge bg-danger m-3 rounded-pill shadow-sm">Hot</span>
+
+                        <div class="card-body d-flex flex-column border-top bg-light pt-3">
+                            <p class="text-muted small mb-1"><i class="bi bi-tag"></i> ĐVT: @item.Unit</p>
+                            <h6 class="card-title fw-bold text-dark text-truncate mb-2" title="@item.ProductName">
+                                @item.ProductName
+                            </h6>
+                            <h5 class="text-danger fw-bold mb-3">@item.Price.ToString("N0") đ</h5>
+                            <div class="d-flex gap-2 mt-auto">
+                                <a asp-action="Details" asp-route-id="@item.ProductID" class="btn btn-outline-primary rounded-pill flex-fill btn-action-sm py-2">
+                                    <i class="bi bi-eye"></i> Chi tiết
+                                </a>
+                                @if (item.IsSelling)
+                                {
+                                    <form asp-controller="Order" asp-action="AddToCart" method="post" onsubmit="addCartItem(event,this)" class="flex-fill">
+                                        <input type="hidden" name="productId" value="@item.ProductID" />
+                                        <input type="hidden" name="quantity" value="1" />
+                                        <button type="submit" class="btn btn-primary rounded-pill w-100 btn-action-sm py-2">
+                                            <i class="bi bi-cart-plus"></i> Thêm giỏ
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-secondary rounded-pill flex-fill btn-action-sm py-2 disabled" style="cursor: not-allowed;">
+                                        <i class="bi bi-x-circle"></i> Tạm hết
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (Model.PageCount > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-5 mb-4">
+                <ul class="pagination pagination-custom justify-content-center flex-wrap gap-1 border-0">
+                    <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                        <a class="page-link shadow-sm"
+                           asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-categoryId="@ViewBag.CategoryID" asp-route-searchValue="@ViewBag.SearchValue" aria-label="Previous">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+
+                    @{
+                        int window = 2;
+                        int startPage = Math.Max(1, Model.Page - window);
+                        int endPage = Math.Min(Model.PageCount, Model.Page + window);
+                    }
+
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link shadow-sm"
+                               asp-action="Index" asp-route-page="1" asp-route-categoryId="@ViewBag.CategoryID" asp-route-searchValue="@ViewBag.SearchValue">1</a>
+                        </li>
+                        if (startPage > 2)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link bg-transparent border-0">...</span>
+                            </li>
+                        }
+                    }
+
+                    @for (int p = startPage; p <= endPage; p++)
+                    {
+                        if (p == Model.Page)
+                        {
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link shadow-sm">@p</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link shadow-sm"
+                                   asp-action="Index" asp-route-page="@p" asp-route-categoryId="@ViewBag.CategoryID" asp-route-searchValue="@ViewBag.SearchValue">@p</a>
+                            </li>
+                        }
+                    }
+
+                    @if (endPage < Model.PageCount)
+                    {
+                        if (endPage < Model.PageCount - 1)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link bg-transparent border-0">...</span>
+                            </li>
+                        }
+                        <li class="page-item">
+                            <a class="page-link shadow-sm"
+                               asp-action="Index" asp-route-page="@Model.PageCount" asp-route-categoryId="@ViewBag.CategoryID" asp-route-searchValue="@ViewBag.SearchValue">@Model.PageCount</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.Page == Model.PageCount ? "disabled" : "")">
+                        <a class="page-link shadow-sm"
+                           asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-categoryId="@ViewBag.CategoryID" asp-route-searchValue="@ViewBag.SearchValue" aria-label="Next">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+@section Scripts {
+<script>
+    $(document).ready(function () {
+        // Lưu vị trí cuộn trang
+        $(window).scroll(function () {
+            localStorage.setItem('homeScrollPos', $(window).scrollTop());
+        });
+
+        // Khi reload, cuộn đến vị trí cũ
+        var scrollPos = localStorage.getItem('homeScrollPos');
+        if (scrollPos) {
+            window.scrollTo({ top: scrollPos, behavior: 'instant' });
+        }
+    });
+
+        function addCartItem(event, form) {
+            event.preventDefault();
+            const formData = new FormData(form);
+            fetch('/Order/AddToCart', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                switch (data.code) {
+                    case 0:
+                        if (data.message === "NOT_LOGIN") {
+                            window.location = "/Account/Login";
+                        } else if (data.message === "OUT_OF_STOCK") {
+                            alert("Sản phẩm không đủ số lượng!");
+                        } else {
+                            alert(data.message);
+                        }
+                        break;
+                    case 1:
+                        // ✅ Gọi server lấy số lượng thực tế thay vì tự cộng +1
+                        updateCartBadge();
+                        break;
+                    default:
+                        alert("Có lỗi xảy ra, vui lòng thử lại!");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Có lỗi kết nối server!");
+            });
+        }
+</script>
+}

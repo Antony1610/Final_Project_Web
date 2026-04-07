@@ -1,0 +1,239 @@
+﻿@model IEnumerable<OrderDetailViewInfo>
+@{
+    ViewBag.Title = "Giỏ hàng của bạn";
+}
+<style>
+    .btn-continue-shopping {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 20px;
+        color: #0d6efd;
+        background-color: transparent;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 1px solid #0d6efd;
+        border-radius: 50px;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+        .btn-continue-shopping i {
+            font-size: 1.2rem;
+            margin-right: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-continue-shopping:hover {
+            background-color: #0d6efd;
+            color: #fff !important;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.2);
+        }
+
+            .btn-continue-shopping:hover i {
+                transform: translateX(-4px);
+            }
+
+    .btn-outline-danger-custom {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 20px;
+        color: #dc3545;
+        background-color: transparent;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.875rem;
+        border: 1px solid #dc3545;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-danger-custom:hover {
+            color: #fff !important;
+            background-color: #dc3545;
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-danger-custom i {
+            font-size: 1rem;
+        }
+
+    .hover-dark:hover {
+        color: #000 !important;
+        background-color: rgba(0,0,0,0.05);
+    }
+
+    button:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+</style>
+<div class="container my-5">
+    <h2 class="fw-bold mb-4"><i class="bi bi-cart3"></i> Giỏ hàng</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <table class="table align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4 py-3">Sản phẩm</th>
+                                <th>Giá</th>
+                                <th style="width: 140px;">Số lượng</th>
+                                <th class="text-end pe-4">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <img src="@(string.IsNullOrEmpty(item.Photo) || item.Photo.StartsWith("nophoto.", StringComparison.OrdinalIgnoreCase)
+                                                               ? "/images/nophoto.png"
+                                                               : item.Photo.StartsWith("products/", StringComparison.OrdinalIgnoreCase)
+                                                                   ? $"/images/{item.Photo}"
+                                                                   : $"/images/products/{item.Photo}")"
+                                         class="rounded-3 border me-3"
+                                         style="width: 60px; height: 60px; object-fit: cover;"
+                                         onerror="this.onerror=null; this.src='/images/nophoto.png';"
+                                         alt="@item.ProductName">
+                                            <div>
+                                                <div class="fw-bold">@item.ProductName</div>
+
+                                                @* 1. THÊM CLASS open-modal VÀ XÓA onclick confirm *@
+                                                <a href="~/Order/RemoveFromCart/@item.ProductID" class="text-danger small text-decoration-none open-modal">
+                                                    <i class="bi bi-trash"></i> Xóa
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@item.SalePrice.ToString("N0") đ</td>
+                                    <td>
+                                        @* Gắn sự kiện onsubmit để chạy hàm updateCartItem bằng Ajax *@
+                                        @* Thêm biến salePrice vào form *@
+                                        <form action="~/Order/UpdateCartItem" method="post" class="d-flex align-items-center" onsubmit="updateCartItem(event, this)">
+                                            <input type="hidden" name="productId" value="@item.ProductID" />
+
+                                            <input type="hidden" name="salePrice" value="@item.SalePrice" />
+
+                                            <div class="input-group input-group-sm border rounded-pill bg-light overflow-hidden" style="width: 110px;">
+                                                <button type="submit" name="quantity" value="@(item.Quantity - 1)"
+                                                        class="btn btn-link px-2 text-decoration-none text-secondary hover-dark shadow-none border-0"
+                                                        @(item.Quantity <= 1 ? "disabled" : "")>
+                                                    <i class="bi bi-dash-lg"></i>
+                                                </button>
+
+                                                <input type="text" class="form-control border-0 text-center bg-transparent shadow-none px-0 fw-bold text-dark"
+                                                       value="@item.Quantity" readonly style="font-size: 0.9rem;">
+
+                                                <button type="submit" name="quantity" value="@(item.Quantity + 1)"
+                                                        class="btn btn-link px-2 text-decoration-none text-secondary hover-dark shadow-none border-0">
+                                                    <i class="bi bi-plus-lg"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td class="text-end pe-4 fw-bold text-danger">@((item.SalePrice * item.Quantity).ToString("N0")) đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <a href="javascript:void(0);" onclick="continueShopping();" class="btn-continue-shopping">← Tiếp tục mua sắm</a>
+
+                    @* 2. THÊM CLASS open-modal VÀ XÓA onclick confirm *@
+                    <a href="~/Order/ClearCart" class="btn-outline-danger-custom open-modal">Xóa tất cả</a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 20px;">
+                    <h5 class="fw-bold mb-4">Tóm tắt đơn hàng</h5>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Tổng cộng (@Model.Sum(m => m.Quantity) SP):</span>
+                        <span class="fw-bold fs-5 text-danger">@Model.Sum(m => m.SalePrice * m.Quantity).ToString("N0") đ</span>
+                    </div>
+                    <hr>
+                    <a href="~/Order/Checkout" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm text-decoration-none text-center">
+                        TIẾN HÀNH ĐẶT HÀNG
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x display-1 text-muted"></i>
+            <p class="mt-3 fs-5">Giỏ hàng của bạn đang trống.</p>
+            <a href="~/Home" class="btn btn-primary rounded-pill px-4">Mua sắm ngay thôi!</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function updateCartItem(event, form) {
+            event.preventDefault(); // Ngăn trình duyệt submit form chuyển trang
+
+            const formData = new FormData(form);
+
+            // BỔ SUNG ĐOẠN NÀY: Bắt lấy nút (+ hoặc -) vừa được click và nhét giá trị của nó vào formData
+            if (event.submitter && event.submitter.name) {
+                formData.append(event.submitter.name, event.submitter.value);
+            }
+
+            fetch(form.action, { // Lấy url từ action của form
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Lỗi mạng');
+                return response.json();
+            })
+            .then(result => {
+                if (result.code === 0) {
+                    alert(result.message);
+                } else {
+                    // Update thành công thì reload lại trang để tính lại tổng tiền
+                    window.location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Có lỗi xảy ra khi cập nhật giỏ hàng');
+            });
+        }
+                // Lưu trang trước khi vào ShowCart (chỉ lưu nếu không phải chính ShowCart)
+        document.addEventListener('DOMContentLoaded', function () {
+            const referrer = document.referrer;
+            const currentHost = window.location.origin;
+            const cartUrl = window.location.href;
+
+            // Chỉ lưu nếu trang trước khác ShowCart
+            if (referrer && referrer.startsWith(currentHost) && !referrer.includes('/Order/ShowCart')) {
+                sessionStorage.setItem('lastShoppingUrl', referrer);
+            }
+        });
+
+        function continueShopping() {
+            const lastUrl = sessionStorage.getItem('lastShoppingUrl');
+            if (lastUrl) {
+                window.location.href = lastUrl;
+            } else {
+                // Fallback về trang chủ nếu không có
+                window.location.href = '/Home/Index';
+            }
+        }
+    </script>
+}

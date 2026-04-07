@@ -1,0 +1,106 @@
+﻿@model PagedResult<Product>
+@{
+    Layout = null;
+
+    int totalPages = Model.PageCount;
+    int currentPage = Model.Page;
+    int windowSize = 2;
+
+    int startPage = Math.Max(1, currentPage - windowSize);
+    int endPage = Math.Min(totalPages, currentPage + windowSize);
+
+    if (endPage - startPage + 1 < 5)
+    {
+        int missing = 5 - (endPage - startPage + 1);
+        if (startPage > 1) startPage = Math.Max(1, startPage - missing);
+        else if (endPage < totalPages) endPage = Math.Min(totalPages, endPage + missing);
+    }
+}
+
+@foreach (var item in Model.DataItems)
+{
+    <form class="border rounded p-2 mb-2" onsubmit="addCartItem(event, this)">
+        <strong class="small d-block mb-1">@item.ProductName</strong>
+
+        <input type="hidden" name="productId" value="@item.ProductID" />
+
+        <div class="row g-2">
+            <div class="col-4 text-center">
+                <img src="@(string.IsNullOrEmpty(item.Photo)
+                                                     ? "/images/nophoto.png"
+                                                     : (item.Photo.StartsWith("products/", StringComparison.OrdinalIgnoreCase)
+                                                         ? $"/images/{item.Photo}"
+                                                         : $"/images/products/{item.Photo}"))"
+                 class="img-fluid border rounded"
+                 style="max-height:80px;object-fit:cover"
+                 onerror="this.src='/images/nophoto.png'" />
+        </div>
+
+            <div class="col-8">
+                <div class="row g-2 mb-1">
+                    <div class="col-7">
+                        <label class="form-label mb-0">Giá</label>
+                        <input class="form-control form-control-sm money-input"
+                               name="price"
+                               value="@item.Price" />
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label mb-0">SL</label>
+                        <input type="number" name="quantity"
+                               min="1"
+                               value="1"
+                               class="form-control form-control-sm" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-primary w-100">
+                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                </button>
+            </div>
+        </div>
+    </form>
+}
+
+@if (!Model.DataItems.Any())
+{
+    <div class="text-muted text-center py-3">
+        Không có sản phẩm
+    </div>
+}
+
+<!-- PHÂN TRANG -->
+<div class="d-flex justify-content-between mt-2">
+
+    <!-- Prev -->
+    <a href="javascript:;"
+       class="btn btn-sm btn-outline-secondary @(currentPage == 1 ? "d-none" : "")"
+       onclick="paginationSearch(event, document.getElementById('formSearch'), @(currentPage - 1))">
+        &laquo;
+    </a>
+
+    <!-- Page numbers -->
+    <div>
+        @for (int p = startPage; p <= endPage; p++)
+        {
+            if (p == currentPage)
+            {
+                <span class="btn btn-sm btn-secondary">@p</span>
+            }
+            else
+            {
+                <a href="javascript:;"
+                   class="btn btn-sm btn-outline-secondary"
+                   onclick="paginationSearch(event, document.getElementById('formSearch'), @p)">
+                    @p
+                </a>
+            }
+        }
+    </div>
+
+    <!-- Next -->
+    <a href="javascript:;"
+       class="btn btn-sm btn-outline-secondary @(currentPage == totalPages ? "d-none" : "")"
+       onclick="paginationSearch(event, document.getElementById('formSearch'), @(currentPage + 1))">
+        &raquo;
+    </a>
+</div>

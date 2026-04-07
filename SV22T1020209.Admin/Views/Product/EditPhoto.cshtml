@@ -1,0 +1,120 @@
+﻿@model ProductPhoto
+@{
+}
+@section PageToolBar {
+    <button type="submit" form="formEdit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Lưu ảnh
+    </button>
+    <a href="~/Product/Edit/@Model.ProductID#photos" class="btn btn-secondary ms-1">
+        <i class="bi bi-arrow-left"></i> Quay lại
+    </a>
+}
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="card card-outline card-info">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-image me-2"></i> Thông tin ảnh mặt hàng</h5>
+            </div>
+
+            <div class="card-body">
+                <form id="formEdit" action="~/Product/SavePhoto" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="ProductID" value="@Model.ProductID" />
+                    <input type="hidden" name="PhotoID" value="@Model.PhotoID" />
+                    <input type="hidden" name="Photo" value="@Model.Photo" />
+
+                    <div class="text-danger mb-3">
+                        @Html.ValidationSummary(false)
+                    </div>
+
+                    <div class="row mb-3 align-items-center">
+                        <label class="col-sm-3 fw-semibold">Upload Ảnh mới</label>
+                        <div class="col-sm-9">
+                            <input type="file" id="uploadPhoto" name="uploadPhoto" class="form-control" accept="image/*" />
+
+                            @Html.ValidationMessage("Photo", new { @class = "text-danger" })
+
+                            <div class="mt-2 text-center" style="width: 160px;">
+                                @{
+                                    string photoSrc = "/images/nophoto.svg";
+                                    if (!string.IsNullOrEmpty(Model.Photo))
+                                    {
+                                        if (Model.Photo.StartsWith("nophoto.", StringComparison.OrdinalIgnoreCase))
+                                            photoSrc = $"/images/{Model.Photo}";
+                                        else if (Model.Photo.StartsWith("products/", StringComparison.OrdinalIgnoreCase))
+                                            photoSrc = $"/images/{Model.Photo}";
+                                        else
+                                            photoSrc = $"/images/products/{Model.Photo}";
+                                    }
+                                }
+                                <img id="previewPhoto"
+                                     src="@photoSrc"
+                                     onerror="this.onerror=null; this.src='/images/nophoto.svg';"
+                                     class="img-thumbnail d-block"
+                                     style="width: 160px; height: 160px; object-fit: cover;" />
+                                <small class="text-muted">Ảnh xem trước</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 fw-semibold">Mô tả ảnh</label>
+                        <div class="col-sm-9">
+                            <input type="text" name="Description" value="@Model.Description" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <label class="col-sm-3 fw-semibold">Thứ tự hiển thị</label>
+                        <div class="col-sm-3">
+                            <input type="number" name="DisplayOrder" value="@Model.DisplayOrder" class="form-control" min="1" />
+                            @Html.ValidationMessage("DisplayOrder", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <label class="col-sm-3 fw-semibold">Trạng thái</label>
+                        <div class="col-sm-9">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="IsHidden" value="true" id="IsHidden" @(Model.IsHidden ? "checked" : "") />
+                                <input type="hidden" name="IsHidden" value="false" />
+                                <label class="form-check-label text-danger" for="IsHidden" style="cursor:pointer">
+                                    Ẩn ảnh này
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Sử dụng DOMContentLoaded để đảm bảo các phần tử đã được render xong
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadInput = document.getElementById('uploadPhoto');
+            const previewImg = document.getElementById('previewPhoto');
+
+            if (uploadInput && previewImg) {
+                uploadInput.addEventListener('change', function () {
+                    const file = this.files[0];
+                    if (!file) return;
+
+                    // Kiểm tra định dạng file
+                    if (!file.type.startsWith('image/')) {
+                        alert('Vui lòng chọn file ảnh hợp lệ.');
+                        this.value = '';
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImg.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        });
+    </script>
+}

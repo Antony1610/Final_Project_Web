@@ -1,0 +1,101 @@
+﻿@model PagedResult<Employee>
+@{
+    Layout = null;
+}
+<div class="mb-2 text-muted">
+    Danh sách này có <strong>@Model.RowCount</strong> nhân viên
+</div>
+
+
+<div class="card">
+    <div class="card-body p-1 table-responsive">
+        <table class="table table-bordered table-hover mb-0 align-middle">
+            <thead class="table-secondary text-center">
+                <tr>
+                    <th style="width: 80px;">Ảnh</th>
+                    <th>Họ và tên</th>
+                    <th>Ngày sinh</th>
+                    <th>Điện thoại</th>
+                    <th>Email</th>
+                    <th>Địa chỉ</th>
+                    <th style="width:120px;">Trạng thái</th>
+                    <th style="width:150px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.DataItems.Count > 0)
+                {
+                    foreach (var item in Model.DataItems)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <img src="~/images/employees/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                     onerror="this.onerror=null; this.src='@Url.Content("~/images/employees/nophoto.png")';"
+                                     alt="Avatar" style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%;" />
+                            </td>
+                            <td class="fw-bold">@item.FullName</td>
+                            <td class="text-center">@(item.BirthDate?.ToString("dd/MM/yyyy"))</td>
+                            <td>@item.Phone</td>
+                            <td>@item.Email</td>
+                            <td>@item.Address</td>
+                            <td class="text-center">
+                                @if (item.IsWorking == true)
+                                {
+                                    <span class="badge bg-success">Đang làm việc</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Đã nghỉ việc</span>
+                                }
+                            </td>
+                            <td class="text-center text-nowrap">
+                                <a href="~/Employee/Edit/@item.EmployeeID" class="btn btn-sm btn-info" title="Sửa"><i class="bi bi-pencil-square"></i></a>
+                                <a href="~/Employee/Delete/@item.EmployeeID" class="btn btn-sm btn-danger" title="Xóa"><i class="bi bi-trash"></i></a>
+                                <a href="~/Employee/ChangePassword/@item.EmployeeID" class="btn btn-sm btn-warning" title="Đổi mật khẩu"><i class="bi bi-key"></i></a>
+                                <a href="~/Employee/ChangeRole/@item.EmployeeID" class="btn btn-sm btn-secondary" title="Phân quyền"><i class="bi bi-shield-lock"></i></a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="8" class="text-center text-muted">Không tìm thấy dữ liệu!</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+
+    <div class="card-footer">
+        <!-- Pagination -->
+        <ul class="pagination justify-content-center">
+            @foreach (var p in Model.GetDisplayPages())
+            {
+                if (p.IsCurrent)
+                {
+                    <li class="page-item active">
+                        <a class="page-link">@p.Page</a>
+                    </li>
+                }
+                else if (p.IsEllipsis)
+                {
+                    <li class="page-item">
+                        <a class="page-link">...</a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="javascript:;"
+                           onclick="paginationSearch(event, document.getElementById('formSearch'), @p.Page)">
+                            @p.Page
+                        </a>
+                    </li>
+                }
+            }
+
+
+        </ul>
+    </div>
+</div>
+

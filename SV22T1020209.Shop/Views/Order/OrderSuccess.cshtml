@@ -1,0 +1,37 @@
+﻿@{
+    ViewBag.Title = "Đặt hàng thành công";
+}
+
+<div class="container my-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="bg-success text-white p-5">
+                    <i class="bi bi-check-circle-fill display-1 mb-3"></i>
+                    <h2 class="fw-bold">Cảm ơn bạn đã đặt hàng!</h2>
+                </div>
+                <div class="card-body p-5 bg-white">
+                    <h5 class="text-muted mb-4">Đơn hàng của bạn đã được ghi nhận trên hệ thống.</h5>
+
+                    <div class="bg-light rounded-3 p-4 border d-inline-block mb-4">
+                        <span class="text-secondary d-block mb-1">Mã đơn hàng của bạn là:</span>
+                        <h1 class="fw-bold text-primary mb-0">#@ViewBag.OrderID</h1>
+                    </div>
+
+                    <p class="text-muted small mb-5">
+                        Chúng tôi sẽ sớm liên hệ với bạn để xác nhận thông tin giao hàng. Bạn có thể theo dõi trạng thái đơn hàng trong phần Lịch sử mua hàng.
+                    </p>
+
+                    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                        <a href="~/Home/Index" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                            <i class="bi bi-cart me-2"></i> Tiếp tục mua sắm
+                        </a>
+                        <a href="~/Order/History" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm">
+                            <i class="bi bi-clock-history me-2"></i> Xem lịch sử đơn hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

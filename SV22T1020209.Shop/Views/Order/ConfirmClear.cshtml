@@ -1,0 +1,15 @@
+﻿<div class="modal-header bg-danger text-white">
+    <h5 class="modal-title" id="dialogModalLabel"><i class="bi bi-trash3"></i> Xóa sạch giỏ hàng</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+</div>
+<form action="~/Order/ClearCart" method="post">
+    <div class="modal-body text-center py-4">
+        <i class="bi bi-cart-x text-danger" style="font-size: 3rem;"></i>
+        <h5 class="mt-3">Bạn sắp xóa toàn bộ giỏ hàng!</h5>
+        <p class="text-muted">Hành động này không thể hoàn tác. Bạn có chắc chắn không?</p>
+    </div>
+    <div class="modal-footer justify-content-center border-0 pb-4">
+        <button type="button" class="btn btn-light px-4 border" data-bs-dismiss="modal">Suy nghĩ lại</button>
+        <button type="submit" class="btn btn-danger px-4">Đồng ý xóa tất cả</button>
+    </div>
+</form>

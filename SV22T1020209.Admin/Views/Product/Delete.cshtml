@@ -1,0 +1,23 @@
+﻿@model SV22T1020209.Models.Catalog.Product
+
+@{
+    ViewBag.Title = "Xóa mặt hàng";
+}
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="text-danger">Bạn có chắc muốn xóa mặt hàng này?</h5>
+
+        <p><strong>@Model.ProductName</strong></p>
+
+        <form method="post">
+            <input type="hidden" name="id" value="@Model.ProductID" />
+
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Xóa
+            </button>
+
+            <a href="~/Product" class="btn btn-secondary">Hủy</a>
+        </form>
+    </div>
+</div>

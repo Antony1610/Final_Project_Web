@@ -1,0 +1,250 @@
+﻿@model ProductSearchInput
+@{
+    ViewBag.Title = "Lập đơn hàng mới";
+}
+
+<div class="row">
+    <div class="col-4">
+        <div class="card card-outline card-primary" style="min-height:500px">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-search me-1"></i>Chọn mặt hàng cần bán</h6>
+            </div>
+            <div class="card-body pb-1">
+                <form id="formSearch" method="get" action="/Order/SearchProduct"
+                      data-target="searchResult"
+                      onsubmit="paginationSearch(event,this,1)">
+                    <input type="hidden" asp-for="PageSize" />
+                    <div class="input-group">
+                        <input class="form-control" asp-for="SearchValue"
+                               placeholder="Nhập tên mặt hàng..." autofocus />
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div id="searchResult" class="p-2 overflow-auto" style="max-height:520px"></div>
+        </div>
+    </div>
+
+    <div class="col-8">
+        <div id="cart" class="mb-3"></div>
+
+        <div class="card card-outline card-info">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-person me-1"></i>Thông tin khách hàng &amp; giao hàng</h6>
+            </div>
+            <div class="card-body">
+                <form onsubmit="createOrder(event,this)">
+
+                    <div class="row mb-3">
+                        <label class="col-md-3 col-form-label fw-semibold">
+                            Khách hàng <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-md-9" style="position:relative">
+                            <div class="input-group">
+                                <input type="text" id="customerSearch" class="form-control"
+                                       placeholder="Nhập tên để tìm khách hàng..." autocomplete="off" />
+                                <button type="button" class="btn btn-outline-secondary" onclick="searchCustomers()">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="setGuestCustomer()">
+                                    Khách lẻ
+                                </button>
+                            </div>
+
+                            <select id="customerSelect" class="form-select mt-1" size="5"
+                                    style="display:none; position:absolute; z-index:1000; width:98%">
+                            </select>
+
+                            <input type="hidden" id="customerIDHidden" name="customerID" value="0" />
+
+                            <div id="customerInfo" class="mt-2 p-2 border rounded bg-light small" style="display:none"></div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-center">
+                        <label class="col-md-3 col-form-label fw-semibold">
+                            Tỉnh/Thành <span class="text-danger">*</span>
+                        </label>
+
+                        <div class="col-md-9">
+                            <select id="deliveryProvince"
+                                    class="form-select form-select-sm"
+                                    name="deliveryProvince"
+                                    asp-items="await SelectListHelper.Provinces()">
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-center">
+                        <label class="col-md-3 col-form-label fw-semibold">
+                            Địa chỉ <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-md-9">
+                            <textarea id="deliveryAddress"
+                                      class="form-control form-control-sm"
+                                      name="deliveryAddress"
+                                      rows="2"
+                                      placeholder="Nhập địa chỉ giao hàng..."></textarea>
+                        </div>
+                    </div>
+
+                    <div id="orderCreateMessage" class="mt-2"></div>
+
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle me-1"></i>Lập đơn hàng
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
+            showCart();
+        });
+
+        // ── GIỎ HÀNG (GIỮ NGUYÊN) ───────────────────────────────────────
+        function showCart() {
+            fetch("/Order/ShowCart")
+                .then(r => r.text())
+                .then(html => {
+                    document.getElementById("cart").innerHTML = html;
+                    attachOpenModal(document.getElementById("cart"));
+                });
+        }
+
+        function addCartItem(event, form) {
+            event.preventDefault();
+            fetch("/Order/AddToCart", { method: "POST", body: new FormData(form) })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.code == 0) alert(result.message);
+                    else showCart();
+                });
+        }
+
+        function deleteCartItem(productID) {
+            const fd = new FormData();
+            fd.append("productID", productID);
+            fetch("/Order/DeleteCartItem", { method: "POST", body: fd })
+                .then(() => showCart());
+        }
+
+        function clearCart() {
+            fetch("/Order/ClearCart", { method: "POST" }).then(() => showCart());
+        }
+
+        function updateCartItem(event, form) {
+            event.preventDefault();
+            fetch("/Order/UpdateCartItem", { method: "POST", body: new FormData(form) })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.code == 0) { alert(result.message); return; }
+                    const m = bootstrap.Modal.getInstance(document.getElementById("dialogModal"));
+                    if (m) m.hide();
+                    showCart();
+                });
+        }
+
+        // ── LOGIC KHÁCH HÀNG (ĐÃ SỬA) ────────────────────────────────────
+        let customerList = [];
+
+        function searchCustomers() {
+            const q = document.getElementById("customerSearch").value;
+            fetch("/Order/GetCustomers?searchValue=" + encodeURIComponent(q))
+                .then(r => r.json())
+                .then(data => {
+                    customerList = data;
+                    const sel = document.getElementById("customerSelect");
+                    sel.innerHTML = "";
+                    if (!data.length) {
+                        sel.innerHTML = "<option disabled>Không tìm thấy khách hàng</option>";
+                        sel.style.display = "block";
+                        return;
+                    }
+                    data.forEach(c => {
+                        const opt = document.createElement("option");
+                        opt.value = c.id;
+                        opt.text = `${c.name} - ${c.phone || ''} (${c.contactName})`;
+                        sel.appendChild(opt);
+                    });
+                    sel.style.display = "block";
+                });
+        }
+
+        document.getElementById("customerSelect").addEventListener("change", function () {
+            const c = customerList.find(x => x.id == parseInt(this.value));
+            if (!c) return;
+
+            document.getElementById("customerIDHidden").value = c.id;
+            document.getElementById("customerSearch").value = c.name;
+            document.getElementById("customerSelect").style.display = "none";
+
+            const infoBox = document.getElementById("customerInfo");
+            infoBox.style.display = "block";
+            infoBox.innerHTML = `✅ <b>${c.name}</b> | SĐT: ${c.phone || 'N/A'}`;
+
+            // Tự động điền (Auto-fill) vào các ô địa chỉ cũ của bạn
+            if (c.address) document.getElementById("deliveryAddress").value = c.address;
+            if (c.province) {
+                const provSel = document.getElementById("deliveryProvince");
+                for (let i = 0; i < provSel.options.length; i++) {
+                    if (provSel.options[i].value === c.province) {
+                        provSel.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        });
+
+        function setGuestCustomer() {
+            document.getElementById("customerIDHidden").value = "0";
+            document.getElementById("customerSearch").value = "";
+            document.getElementById("customerSelect").style.display = "none";
+            const infoBox = document.getElementById("customerInfo");
+            infoBox.style.display = "block";
+            infoBox.innerHTML = `👤 <b>Khách lẻ</b>`;
+
+            // Xóa địa chỉ để nhập mới cho khách lẻ
+            document.getElementById("deliveryAddress").value = "";
+            document.getElementById("deliveryProvince").selectedIndex = 0;
+        }
+
+        document.addEventListener("click", function(e) {
+            if (!document.getElementById("customerSelect").contains(e.target) && e.target.id !== "customerSearch") {
+                document.getElementById("customerSelect").style.display = "none";
+            }
+        });
+
+        // ── LẬP ĐƠN (GIỮ NGUYÊN LOGIC CỦA BẠN) ─────────────────────────────
+        function createOrder(event, form) {
+            event.preventDefault();
+            const orderCreateMessage = document.getElementById("orderCreateMessage");
+            orderCreateMessage.innerHTML = "";
+            const fd = new FormData(form);
+
+            fetch("/Order/CreateOrder", {
+                method: "POST",
+                body: new URLSearchParams(fd)
+            })
+            .then(r => r.json())
+            .then(result => {
+                if (result.code <= 0) {
+                    orderCreateMessage.innerHTML = `<div class="alert alert-danger py-2 mb-0">${result.message}</div>`;
+                } else {
+                    window.location.href = "/Order/Detail/" + result.code;
+                }
+            })
+            .catch(err => {
+                orderCreateMessage.innerHTML = `<div class="alert alert-danger py-2 mb-0">Lỗi kết nối Server.</div>`;
+            });
+        }
+    </script>
+}

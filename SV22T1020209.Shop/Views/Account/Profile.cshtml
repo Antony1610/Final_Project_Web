@@ -1,0 +1,91 @@
+﻿@model Customer
+@{
+    Layout = "_Layout";
+    ViewBag.Title = "Hồ sơ cá nhân";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-white py-3">
+                    <h4 class="mb-0 fw-bold text-primary"><i class="fa fa-user-circle"></i> THÔNG TIN TÀI KHOẢN</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show border-0" role="alert">
+                            <i class="fa fa-check-circle"></i> @TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger border-0">
+                            @Html.ValidationSummary(true, "")
+                        </div>
+                    }
+
+                    <form asp-action="Profile" asp-controller="Account" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="CustomerID" />
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Họ và tên</label>
+                                <input type="text" asp-for="CustomerName" class="form-control" placeholder="Nhập họ tên" required />
+                                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Số điện thoại</label>
+                                <input type="tel" asp-for="Phone" class="form-control" placeholder="090..." required />
+                                <span asp-validation-for="Phone" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label fw-semibold">Email (Không thể thay đổi)</label>
+                                <input type="email" asp-for="Email" class="form-control bg-light" readonly />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Tỉnh/Thành phố</label>
+                                <select asp-for="Province"
+                                        class="form-select"
+                                        asp-items="@(await SelectListHelper.Provinces())"
+                                        required>
+                                </select>
+                                <span asp-validation-for="Province" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">Địa chỉ chi tiết</label>
+                                <input type="text" asp-for="Address" class="form-control" placeholder="Số nhà, tên đường..." required />
+                                <span asp-validation-for="Address" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="~/Account/ChangePassword" class="text-decoration-none">
+                                <i class="fa fa-lock"></i> Đổi mật khẩu
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 fw-bold">
+                                <i class="fa fa-save"></i> LƯU THAY ĐỔI
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}

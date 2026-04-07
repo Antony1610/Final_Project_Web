@@ -1,0 +1,89 @@
+﻿@{
+    Layout = "_Layout";
+    ViewBag.Title = "Đăng nhập hệ thống";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="text-center fw-bold mb-4">ĐĂNG NHẬP</h2>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger border-0 small">
+                            @Html.ValidationSummary(true, "")
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success border-0 small text-center">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger border-0 small text-center">
+                            @TempData["ErrorMessage"]
+                        </div>
+                    }
+
+                    <form action="~/Account/Login" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" name="email"
+                                   class="form-control"
+                                   placeholder="name@example.com"
+                                   value="@ViewBag.PrefillEmail"
+                                   required autofocus />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Mật khẩu</label>
+                            <input type="password" name="password"
+                                   class="form-control"
+                                   placeholder="Nhập mật khẩu" required />
+
+                            <div class="text-end mt-2">
+                                <a href="~/Account/ForgotPassword" class="text-decoration-none small text-primary">
+                                    Quên mật khẩu?
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary fw-bold py-2">
+                                ĐĂNG NHẬP
+                            </button>
+                        </div>
+
+                        <div class="text-center mb-3">
+                            <span class="text-muted small">Chưa có tài khoản?</span>
+                            <a href="~/Account/Register" class="text-decoration-none fw-bold small ms-1">Đăng ký ngay</a>
+                        </div>
+
+                        <hr class="text-muted opacity-25">
+
+                        <div class="text-center">
+                            <a href="~/" class="text-muted text-decoration-none small">
+                                <i class="bi bi-arrow-left me-1"></i> Quay lại cửa hàng
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}
